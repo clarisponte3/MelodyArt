@@ -14,7 +14,7 @@ export const LoginDocentePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const { login, role } = useAuthStore();
+  const { login } = useAuthStore();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,13 +26,23 @@ export const LoginDocentePage: React.FC = () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(correo.trim())) {
+      setErrorMsg('Por favor ingresa un correo con formato válido (ej. docente@sonorasync.com).');
+      return;
+    }
+
+    if (contrasena.length < 6) {
+      setErrorMsg('La contraseña debe contener al menos 6 caracteres.');
+      return;
+    }
+
     setIsLoading(true);
     try {
       const authResponse = await AuthService.login({ correo: correo.trim(), contrasena });
       login(authResponse);
 
       // Verificar que el rol obtenido del token sea de Docente/Admin
-      // Leer el rol recién seteado del store
       const freshRole = useAuthStore.getState().role;
       const isDocente =
         freshRole === 'ROLE_DOCENTE' ||
@@ -51,10 +61,19 @@ export const LoginDocentePage: React.FC = () => {
 
       showToast('success', `Bienvenido al Portal Docente, ${authResponse.nombre}.`, 'Acceso Concedido');
       navigate('/docente/pase-lista');
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Credenciales incorrectas. Verifica tu correo y contraseña.';
-      setErrorMsg(msg);
+    } catch (err: any) {
+      const status = err?.status || err?.response?.status;
+      if (status === 401 || status === 400) {
+        setErrorMsg('Credenciales institucionales incorrectas. Revisa tu correo y contraseña.');
+      } else if (status === 403) {
+        setErrorMsg('Acceso denegado. Tu cuenta docente no se encuentra activa en el ciclo actual.');
+      } else if (status >= 500) {
+        setErrorMsg('Error al conectar con los servidores académicos. Intenta de nuevo en unos momentos.');
+      } else if (err?.message) {
+        setErrorMsg(err.message);
+      } else {
+        setErrorMsg('Credenciales incorrectas. Verifica tu correo y contraseña.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -88,14 +107,15 @@ export const LoginDocentePage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             {/* CORREO INSTITUCIONAL */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
+              <label htmlFor="docente-correo" className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
                 Correo Institucional
               </label>
               <input
+                id="docente-correo"
                 type="email"
                 value={correo}
                 onChange={(e) => setCorreo(e.target.value)}
-                placeholder="docente@sonorasync.edu.mx"
+                placeholder="docente@sonorasync.com"
                 className="w-full bg-dark-900 border border-white/15 focus:border-neon-yellow rounded-xl py-3 px-4 text-sm text-white outline-none transition-colors placeholder:text-gray-600"
                 autoComplete="email"
                 disabled={isLoading}
@@ -104,11 +124,12 @@ export const LoginDocentePage: React.FC = () => {
 
             {/* CONTRASEÑA */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
+              <label htmlFor="docente-contrasena" className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
                 Contraseña
               </label>
               <div className="relative">
                 <input
+                  id="docente-contrasena"
                   type={showPassword ? 'text' : 'password'}
                   value={contrasena}
                   onChange={(e) => setContrasena(e.target.value)}
@@ -120,6 +141,7 @@ export const LoginDocentePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-neon-yellow transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

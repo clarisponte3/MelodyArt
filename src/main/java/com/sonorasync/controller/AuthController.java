@@ -75,9 +75,19 @@ public class AuthController {
         // 2. Obtener el UserDetails del principal autenticado
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-        // 3. Generar el JWT
-        String token = jwtService.generateToken(userDetails);
-        log.info("Login exitoso para el correo: {}", loginRequest.getCorreo());
+        // Extraer roles de las autoridades para RBAC en frontend y JWT
+        java.util.List<String> roles = userDetails.getAuthorities().stream()
+                .map(org.springframework.security.core.GrantedAuthority::getAuthority)
+                .toList();
+        java.util.Map<String, Object> extraClaims = new java.util.HashMap<>();
+        extraClaims.put("roles", roles);
+        if (!roles.isEmpty()) {
+            extraClaims.put("role", roles.get(0));
+        }
+
+        // 3. Generar el JWT con claims de roles
+        String token = jwtService.generateToken(extraClaims, userDetails);
+        log.info("Login exitoso para el correo: {} con roles: {}", loginRequest.getCorreo(), roles);
 
         // 4. Cargar datos básicos del usuario desde la base de datos para la respuesta
         //    (UserDetails de Spring solo expone username y authorities, no nombre/apellidos)

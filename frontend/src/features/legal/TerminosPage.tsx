@@ -58,6 +58,32 @@ export const TerminosPage: React.FC = () => {
             Las compras en la tienda en línea están restringidas legalmente a personas mayores de 18 años con plena capacidad de ejercicio. Las inscripciones y adquisiciones para menores de edad deberán ser procesadas y autorizadas formalmente por su padre, madre o tutor legal.
           </p>
         </section>
+
+        <section>
+          <h2 className="text-base font-bold text-white mb-2 flex items-center gap-2">
+            <Scale className="w-4 h-4 text-neon-cyan" />
+            5. Reglas de Inscripción a Talleres Musicales y Régimen Académico
+          </h2>
+          <p className="mb-2">
+            La inscripción a los talleres impartidos por la academia SonoraSync está sujeta a las siguientes disposiciones normativas y pedagógicas:
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-gray-400">
+            <li><strong>Control de Cupos y Disponibilidad:</strong> Cada taller cuenta con un cupo máximo estricto para asegurar la calidad pedagógica y el uso de aulas acústicamente tratadas. La inscripción se confirma en tiempo real tras registrar la matrícula.</li>
+            <li><strong>Asistencias y Puntualidad:</strong> El alumno cuenta con 15 minutos de tolerancia para el ingreso a aula. Para obtener la constancia de acreditación o presentarse al recital de cierre semestral, se requiere un mínimo del 80% de asistencias registradas en la bitácora docente.</li>
+            <li><strong>Colegiaturas y Transparencia en Pagos:</strong> Los montos mensuales de colegiatura son fijos, transparentes y no incluyen cargos sorpresivos. Cada pago genera su correspondiente estado de cuenta y comprobante con valor administrativo.</li>
+            <li><strong>Cancelación y Bajas:</strong> El alumno puede solicitar la baja voluntaria de un taller sin penalización económica notificando al área de coordinación académica con al menos 5 días hábiles de anticipación al siguiente periodo mensual.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-base font-bold text-white mb-2 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-neon-green" />
+            6. Atención al Usuario y Jurisdicción Aplicable
+          </h2>
+          <p>
+            Para la resolución de controversias, el usuario podrá acudir ante la <strong>Procuraduría Federal del Consumidor (PROFECO)</strong> o comunicarse directamente con nuestro Departamento de Atención al Usuario a través del correo <strong className="text-neon-cyan">contacto@sonorasync.com</strong> o teléfono <strong className="text-white">(+52) 55 1234 5678</strong>. Para la interpretación de los presentes términos, las partes se someten a las leyes aplicables en la Ciudad de México.
+          </p>
+        </section>
       </GlassCard>
     </div>
   );

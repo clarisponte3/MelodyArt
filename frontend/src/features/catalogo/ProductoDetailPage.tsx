@@ -179,6 +179,7 @@ export const ProductoDetailPage: React.FC = () => {
                   <button
                     disabled={cantidad <= 1 || isOutOfStock}
                     onClick={() => setCantidad((prev) => Math.max(1, prev - 1))}
+                    aria-label="Disminuir cantidad a comprar"
                     className="text-gray-400 hover:text-white disabled:opacity-40"
                   >
                     <Minus className="w-4 h-4" />
@@ -187,6 +188,7 @@ export const ProductoDetailPage: React.FC = () => {
                   <button
                     disabled={cantidad >= producto.stock || isOutOfStock}
                     onClick={() => setCantidad((prev) => Math.min(producto.stock, prev + 1))}
+                    aria-label="Aumentar cantidad a comprar"
                     className="text-gray-400 hover:text-white disabled:opacity-40"
                   >
                     <Plus className="w-4 h-4" />

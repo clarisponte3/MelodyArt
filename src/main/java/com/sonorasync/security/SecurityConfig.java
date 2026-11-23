@@ -43,10 +43,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Permitir preflight CORS (OPTIONS)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Rutas públicas de autenticación y creación/registro de usuario
+                        // Rutas públicas de autenticación y diagnóstico de balanceo
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/instance").permitAll()
+                        // Creación y registro de usuarios
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
                         .requestMatchers("/api/usuarios/registro", "/api/usuarios/register").permitAll()
+                        // Catálogo público de productos y clases para la tienda y academia
+                        .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/clases-musicales", "/api/clases-musicales/**", "/api/clases", "/api/clases/**").permitAll()
                         // Todo lo demás requiere autenticación JWT válida
                         .anyRequest().authenticated()
                 )

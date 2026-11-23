@@ -45,6 +45,9 @@ const PrivacidadPage = React.lazy(() =>
 const TerminosPage = React.lazy(() =>
   import('../features/legal/TerminosPage').then((m) => ({ default: m.TerminosPage }))
 );
+const ContactoPage = React.lazy(() =>
+  import('../features/contacto/ContactoPage').then((m) => ({ default: m.ContactoPage }))
+);
 const CarritoPage = React.lazy(() =>
   import('../features/checkout/CarritoPage').then((m) => ({ default: m.CarritoPage }))
 );
@@ -180,6 +183,14 @@ export const AppRouter: React.FC = () => {
             element={
               <React.Suspense fallback={<PageLoader />}>
                 <TerminosPage />
+              </React.Suspense>
+            }
+          />
+          <Route
+            path="/contacto"
+            element={
+              <React.Suspense fallback={<PageLoader />}>
+                <ContactoPage />
               </React.Suspense>
             }
           />

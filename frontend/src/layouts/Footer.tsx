@@ -55,6 +55,11 @@ export const Footer: React.FC = () => {
                   Portal del Alumno / Docente
                 </Link>
               </li>
+              <li>
+                <Link to="/contacto" className="hover:text-neon-cyan transition-colors font-medium">
+                  Atención al Usuario & Soporte
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -105,7 +110,9 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-neon-pink flex-shrink-0" />
-                <span>contacto@sonorasync.com</span>
+                <Link to="/contacto" className="hover:text-neon-pink transition-colors">
+                  contacto@sonorasync.com
+                </Link>
               </li>
               <li className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-neon-yellow flex-shrink-0" />

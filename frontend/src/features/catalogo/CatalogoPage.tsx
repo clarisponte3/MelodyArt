@@ -476,6 +476,7 @@ export const CatalogoPage: React.FC = () => {
                         <button
                           disabled={isOutOfStock}
                           onClick={() => addItem(prod)}
+                          aria-label={isOutOfStock ? `Producto agotado: ${prod.nombre}` : `Añadir ${prod.nombre} al carrito`}
                           className={`p-2 rounded-lg border transition-all ${
                             isOutOfStock
                               ? 'bg-gray-800 border-gray-700 text-gray-500 cursor-not-allowed'

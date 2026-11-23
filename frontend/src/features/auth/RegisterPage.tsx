@@ -47,6 +47,19 @@ export const RegisterPage: React.FC = () => {
     // Validaciones locales
     const errors: Record<string, string> = {};
 
+    if (!formData.nombre.trim()) {
+      errors.nombre = 'El nombre es obligatorio.';
+    }
+
+    if (!formData.apellidos.trim()) {
+      errors.apellidos = 'Los apellidos son obligatorios.';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.correo.trim() || !emailRegex.test(formData.correo.trim())) {
+      errors.correo = 'Por favor ingresa un correo electrónico válido.';
+    }
+
     if (formData.contrasena.length < 8) {
       errors.contrasena = 'La contraseña debe contener al menos 8 caracteres.';
     }
@@ -86,12 +99,21 @@ export const RegisterPage: React.FC = () => {
       showToast('success', '¡Tu cuenta ha sido creada exitosamente! Ahora puedes iniciar sesión.', 'Registro Completado');
       navigate('/login');
     } catch (err: any) {
-      if (err?.detalles) {
+      const status = err?.status || err?.response?.status;
+      if (status === 409 || err?.message?.toLowerCase().includes('duplicate') || err?.message?.toLowerCase().includes('correo')) {
+        setGeneralError('Este correo electrónico ya se encuentra registrado en SonoraSync. Por favor inicia sesión o recupera tu cuenta.');
+      } else if (status === 400 && err?.detalles) {
+        setFieldErrors(err.detalles);
+      } else if (status === 403) {
+        setGeneralError('Operación no permitida por los filtros de seguridad. Verifica tu conexión.');
+      } else if (status >= 500) {
+        setGeneralError('Error interno en el servidor de registro. Por favor intenta de nuevo en unos minutos.');
+      } else if (err?.detalles) {
         setFieldErrors(err.detalles);
       } else if (err?.message) {
         setGeneralError(err.message);
       } else {
-        setGeneralError('No se pudo completar el registro. Verifica los campos.');
+        setGeneralError('No se pudo completar el registro. Verifica los campos requeridos.');
       }
     } finally {
       setLoading(false);
@@ -126,10 +148,11 @@ export const RegisterPage: React.FC = () => {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Nombre(s) *</label>
+                  <label htmlFor="reg-nombre" className="block text-xs text-gray-300 mb-1">Nombre(s) *</label>
                   <div className="relative">
                     <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-nombre"
                       type="text"
                       name="nombre"
                       value={formData.nombre}
@@ -143,8 +166,9 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Apellidos *</label>
+                  <label htmlFor="reg-apellidos" className="block text-xs text-gray-300 mb-1">Apellidos *</label>
                   <input
+                    id="reg-apellidos"
                     type="text"
                     name="apellidos"
                     value={formData.apellidos}
@@ -157,10 +181,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Correo Electrónico *</label>
+                  <label htmlFor="reg-correo" className="block text-xs text-gray-300 mb-1">Correo Electrónico *</label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-correo"
                       type="email"
                       name="correo"
                       value={formData.correo}
@@ -174,10 +199,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Teléfono (+52 México)</label>
+                  <label htmlFor="reg-telefono" className="block text-xs text-gray-300 mb-1">Teléfono (+52 México)</label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-telefono"
                       type="tel"
                       name="telefono"
                       value={formData.telefono}
@@ -189,10 +215,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Fecha de Nacimiento</label>
+                  <label htmlFor="reg-fechaNacimiento" className="block text-xs text-gray-300 mb-1">Fecha de Nacimiento</label>
                   <div className="relative">
                     <Calendar className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-fechaNacimiento"
                       type="date"
                       name="fechaNacimiento"
                       value={formData.fechaNacimiento}
@@ -203,10 +230,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">CURP (Clave Única)</label>
+                  <label htmlFor="reg-curp" className="block text-xs text-gray-300 mb-1">CURP (Clave Única)</label>
                   <div className="relative">
                     <FileText className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-curp"
                       type="text"
                       name="curp"
                       maxLength={18}
@@ -221,10 +249,11 @@ export const RegisterPage: React.FC = () => {
               </div>
 
               <div className="mt-4">
-                <label className="block text-xs text-gray-300 mb-1">Dirección Residencial</label>
+                <label htmlFor="reg-direccion" className="block text-xs text-gray-300 mb-1">Dirección Residencial</label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="reg-direccion"
                     type="text"
                     name="direccion"
                     value={formData.direccion}
@@ -243,10 +272,11 @@ export const RegisterPage: React.FC = () => {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Contraseña (Mínimo 8 caracteres) *</label>
+                  <label htmlFor="reg-contrasena" className="block text-xs text-gray-300 mb-1">Contraseña (Mínimo 8 caracteres) *</label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-contrasena"
                       type="password"
                       name="contrasena"
                       value={formData.contrasena}
@@ -260,10 +290,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Confirmar Contraseña *</label>
+                  <label htmlFor="reg-confirmarContrasena" className="block text-xs text-gray-300 mb-1">Confirmar Contraseña *</label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="reg-confirmarContrasena"
                       type="password"
                       name="confirmarContrasena"
                       value={formData.confirmarContrasena}

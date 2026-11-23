@@ -1,7 +1,9 @@
 package com.sonorasync.security;
 
 import com.sonorasync.model.Usuario;
+import com.sonorasync.model.UsuarioRol;
 import com.sonorasync.repository.RepositoryUsuario;
+import com.sonorasync.repository.RepositoryUsuarioRol;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Implementación de {@link UserDetailsService} que conecta la autenticación de
@@ -27,6 +30,7 @@ import java.util.List;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final RepositoryUsuario repositoryUsuario;
+    private final RepositoryUsuarioRol repositoryUsuarioRol;
 
     /**
      * Busca al usuario en base de datos por correo electrónico y lo convierte
@@ -48,11 +52,17 @@ public class CustomUserDetailsService implements UserDetailsService {
                     return new UsernameNotFoundException("Credenciales inválidas");
                 });
 
-        // Autoridades mínimas. En Fase 7+ se puede enriquecer con roles reales
-        // consultando la tabla usuario_rol -> rol -> nombre.
-        List<SimpleGrantedAuthority> authorities = List.of(
-                new SimpleGrantedAuthority("ROLE_USER")
-        );
+        // Cargar roles asignados desde la tabla usuario_rol
+        List<UsuarioRol> usuarioRoles = repositoryUsuarioRol.findByUsuario(usuario);
+        List<SimpleGrantedAuthority> authorities = usuarioRoles.stream()
+                .filter(ur -> Boolean.TRUE.equals(ur.getActivo()) && ur.getRol() != null && ur.getRol().getNombre() != null)
+                .map(ur -> new SimpleGrantedAuthority(ur.getRol().getNombre()))
+                .collect(Collectors.toList());
+
+        // Si no tiene roles asignados, asignar ROLE_USER por defecto
+        if (authorities.isEmpty()) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+        }
 
         return User.builder()
                 .username(usuario.getCorreo())

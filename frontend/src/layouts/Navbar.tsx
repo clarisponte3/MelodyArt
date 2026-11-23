@@ -63,7 +63,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* NAVEGACIÓN DESKTOP */}
-        <nav className="hidden lg:flex items-center gap-8 text-sm font-medium">
+        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium" aria-label="Navegación principal">
           <Link to="/" className="text-gray-300 hover:text-neon-cyan transition-colors py-1">Inicio</Link>
           <Link to="/catalogo" className="text-gray-300 hover:text-neon-cyan transition-colors py-1">
             Catálogo de Instrumentos
@@ -75,6 +75,9 @@ export const Navbar: React.FC = () => {
             <Shield className="w-4 h-4 text-neon-green" />
             Términos y Condiciones
           </Link>
+          <Link to="/contacto" className="text-gray-300 hover:text-neon-yellow transition-colors py-1">
+            Contacto & Soporte
+          </Link>
         </nav>
 
         {/* ACCIONES DERECHA */}
@@ -84,6 +87,7 @@ export const Navbar: React.FC = () => {
           {isAlumnoOrCliente && (
             <button
               onClick={openDrawer}
+              aria-label={`Ver carrito de compras con ${cartCount} artículos`}
               className="relative p-2.5 rounded-xl border border-white/10 hover:border-neon-pink/40 bg-dark-900/60 hover:bg-dark-850 transition-all duration-300 group"
               title="Ver carrito de compras"
             >
@@ -101,6 +105,8 @@ export const Navbar: React.FC = () => {
             <div className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                aria-label="Menú de perfil y opciones de usuario"
+                aria-expanded={isUserMenuOpen}
                 className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-neon-cyan/30 bg-neon-cyan/5 hover:bg-neon-cyan/10 transition-all"
               >
                 <div className="w-7 h-7 rounded-lg bg-neon-cyan/20 border border-neon-cyan/50 flex items-center justify-center text-neon-cyan text-xs font-bold">
@@ -280,7 +286,11 @@ export const Navbar: React.FC = () => {
 
         {/* BOTÓN HAMBURGUESA MÓVIL */}
         <div className="lg:hidden flex items-center gap-3">
-          <button onClick={openDrawer} className="relative p-2 text-gray-300 hover:text-neon-pink">
+          <button
+            onClick={openDrawer}
+            aria-label={`Ver carrito de compras con ${cartCount} artículos`}
+            className="relative p-2 text-gray-300 hover:text-neon-pink"
+          >
             <ShoppingBag className="w-6 h-6" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-neon-pink text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -288,7 +298,12 @@ export const Navbar: React.FC = () => {
               </span>
             )}
           </button>
-          <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-gray-300 hover:text-white">
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? "Cerrar menú principal" : "Abrir menú principal"}
+            aria-expanded={isMobileMenuOpen}
+            className="p-2 text-gray-300 hover:text-white"
+          >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
@@ -301,6 +316,7 @@ export const Navbar: React.FC = () => {
           <Link to="/catalogo" onClick={() => setIsMobileMenuOpen(false)} className="text-gray-200 hover:text-neon-cyan py-1">Catálogo de Instrumentos</Link>
           <Link to="/academia/talleres" onClick={() => setIsMobileMenuOpen(false)} className="text-gray-200 hover:text-neon-pink py-1">Academia Musical</Link>
           <Link to="/terminos" onClick={() => setIsMobileMenuOpen(false)} className="text-gray-200 hover:text-neon-green py-1">Términos y Condiciones</Link>
+          <Link to="/contacto" onClick={() => setIsMobileMenuOpen(false)} className="text-gray-200 hover:text-neon-yellow py-1">Contacto & Soporte</Link>
 
           <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
             {isAuthenticated ? (

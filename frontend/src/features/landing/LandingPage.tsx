@@ -197,6 +197,7 @@ export const LandingPage: React.FC = () => {
                   </Link>
                   <button
                     onClick={() => addItem(prod as ProductoResponseDTO)}
+                    aria-label={`Añadir ${prod.nombre} al carrito`}
                     className="p-2.5 rounded-lg bg-neon-green/10 border border-neon-green/40 text-neon-green hover:bg-neon-green hover:text-black transition-all"
                     title="Añadir al Carrito"
                   >

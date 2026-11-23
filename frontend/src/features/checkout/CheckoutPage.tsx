@@ -222,8 +222,9 @@ export const CheckoutPage: React.FC = () => {
               <form onSubmit={handleNextStep1} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-300 mb-1">Nombre Completo *</label>
+                    <label htmlFor="chk-nombre" className="block text-xs text-gray-300 mb-1">Nombre Completo *</label>
                     <input
+                      id="chk-nombre"
                       type="text"
                       value={shippingData.nombreCompleto}
                       onChange={(e) => setShippingData({ ...shippingData, nombreCompleto: e.target.value })}
@@ -233,8 +234,9 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-300 mb-1">Correo Electrónico *</label>
+                    <label htmlFor="chk-correo" className="block text-xs text-gray-300 mb-1">Correo Electrónico *</label>
                     <input
+                      id="chk-correo"
                       type="email"
                       value={shippingData.correo}
                       onChange={(e) => setShippingData({ ...shippingData, correo: e.target.value })}
@@ -244,8 +246,9 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-300 mb-1">Teléfono de Contacto *</label>
+                    <label htmlFor="chk-telefono" className="block text-xs text-gray-300 mb-1">Teléfono de Contacto *</label>
                     <input
+                      id="chk-telefono"
                       type="tel"
                       value={shippingData.telefono}
                       onChange={(e) => setShippingData({ ...shippingData, telefono: e.target.value })}
@@ -256,8 +259,9 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-300 mb-1">Código Postal *</label>
+                    <label htmlFor="chk-cp" className="block text-xs text-gray-300 mb-1">Código Postal *</label>
                     <input
+                      id="chk-cp"
                       type="text"
                       maxLength={5}
                       value={shippingData.codigoPostal}
@@ -270,8 +274,9 @@ export const CheckoutPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-300 mb-1">Dirección de Entrega Completa *</label>
+                  <label htmlFor="chk-direccion" className="block text-xs text-gray-300 mb-1">Dirección de Entrega Completa *</label>
                   <input
+                    id="chk-direccion"
                     type="text"
                     value={shippingData.direccion}
                     onChange={(e) => setShippingData({ ...shippingData, direccion: e.target.value })}

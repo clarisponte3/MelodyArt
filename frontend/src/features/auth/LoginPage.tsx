@@ -29,6 +29,17 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(correo.trim())) {
+      setErrorMessage('Por favor ingresa un correo electrónico con formato válido.');
+      return;
+    }
+
+    if (contrasena.length < 6) {
+      setErrorMessage('La contraseña debe contener al menos 6 caracteres.');
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await AuthService.login({ correo: correo.trim(), contrasena });
@@ -41,7 +52,14 @@ export const LoginPage: React.FC = () => {
         navigate(redirectPath);
       }
     } catch (err: any) {
-      if (err?.message) {
+      const status = err?.status || err?.response?.status;
+      if (status === 401 || status === 400) {
+        setErrorMessage('Credenciales incorrectas. Revisa tu correo electrónico y contraseña.');
+      } else if (status === 403) {
+        setErrorMessage('Acceso no autorizado. Tu cuenta se encuentra bloqueada o no cuenta con permisos.');
+      } else if (status >= 500) {
+        setErrorMessage('Servicio temporalmente no disponible. Intenta de nuevo en unos minutos.');
+      } else if (err?.message) {
         setErrorMessage(err.message);
       } else {
         setErrorMessage('Credenciales inválidas. Revisa tu correo y contraseña.');
@@ -85,17 +103,19 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* INPUT CORREO */}
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1.5">
+              <label htmlFor="login-correo" className="block text-xs font-medium text-gray-300 mb-1.5">
                 Correo Electrónico
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-correo"
                   type="email"
                   value={correo}
                   onChange={(e) => setCorreo(e.target.value)}
                   placeholder="ejemplo@sonorasync.com"
                   required
+                  autoComplete="email"
                   className="w-full bg-dark-900 border border-white/15 focus:border-neon-cyan rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none transition-colors"
                 />
               </div>
@@ -104,7 +124,7 @@ export const LoginPage: React.FC = () => {
             {/* INPUT CONTRASEÑA */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-gray-300">
+                <label htmlFor="login-contrasena" className="block text-xs font-medium text-gray-300">
                   Contraseña
                 </label>
                 <span className="text-[11px] text-gray-400 hover:text-neon-cyan cursor-pointer transition-colors">
@@ -114,16 +134,19 @@ export const LoginPage: React.FC = () => {
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-contrasena"
                   type={showPassword ? 'text' : 'password'}
                   value={contrasena}
                   onChange={(e) => setContrasena(e.target.value)}
                   placeholder="••••••••"
                   required
+                  autoComplete="current-password"
                   className="w-full bg-dark-900 border border-white/15 focus:border-neon-cyan rounded-xl py-2.5 pl-10 pr-10 text-sm text-white placeholder-gray-500 outline-none transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

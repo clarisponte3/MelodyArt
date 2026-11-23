@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AcademiaService } from '../../api/academia.service';
 import { ClaseMusicalResponseDTO } from '../../types';
 import { GlassCard } from '../../components/ui/GlassCard';
@@ -116,9 +117,11 @@ export const TalleresPage: React.FC = () => {
 
               <div className="pt-4 border-t border-white/10 flex items-center justify-between">
                 <span className="text-[11px] text-gray-400">Incluye material y uso de aulas</span>
-                <NeonButton variant="pink" className="py-2 px-4 text-xs">
-                  Inscribirme
-                </NeonButton>
+                <Link to="/academia/inscripcion">
+                  <NeonButton variant="pink" className="py-2 px-4 text-xs">
+                    Inscribirme
+                  </NeonButton>
+                </Link>
               </div>
             </GlassCard>
           ))}

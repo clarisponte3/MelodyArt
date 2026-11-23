@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/clases-musicales")
+@RequestMapping({"/api/clases-musicales", "/api/clases"})
 @RequiredArgsConstructor
 public class ControllerClaseMusical {
 
