@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
@@ -49,12 +49,18 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 backdrop-blur-md">
-      <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+      <div className="w-full max-w-[1440px] mx-auto px-4 xl:px-6 h-20 flex items-center justify-between gap-3">
 
         {/* LOGO */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl border border-neon-cyan/40 bg-neon-cyan/10 flex items-center justify-center group-hover:shadow-neon-cyan transition-all duration-300">
-            <Music className="w-6 h-6 text-neon-cyan" />
+        <Link to="/" className="flex items-center gap-3.5 group shrink-0 mr-2 xl:mr-4">
+          <div className="w-11 h-11 rounded-xl border border-purple-500/40 bg-dark-950 flex items-center justify-center overflow-hidden p-0.5 shadow-[0_0_12px_rgba(168,85,247,0.3)] group-hover:border-neon-pink/60 group-hover:shadow-[0_0_16px_rgba(168,85,247,0.5)] transition-all duration-300">
+            <img
+              src="/images/logo-sonorasync.png"
+              alt="Logotipo SonoraSync"
+              width={44}
+              height={44}
+              className="w-full h-full object-contain rounded-lg"
+            />
           </div>
           <div className="flex flex-col">
             <span className="font-neon text-3xl neon-text-yellow leading-none tracking-wide">SonoraSync</span>
@@ -63,7 +69,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* NAVEGACIÓN DESKTOP */}
-        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium" aria-label="Navegación principal">
+        <nav className="hidden lg:flex items-center gap-3 shrink-0 2xl:gap-6 text-xs xl:text-sm font-medium whitespace-nowrap" aria-label="Navegación principal">
           <Link to="/" className="text-gray-300 hover:text-neon-cyan transition-colors py-1">Inicio</Link>
           <Link to="/catalogo" className="text-gray-300 hover:text-neon-cyan transition-colors py-1">
             Catálogo de Instrumentos
@@ -81,7 +87,7 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* ACCIONES DERECHA */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
 
           {/* CARRITO (solo para alumnos / clientes) */}
           {isAlumnoOrCliente && (
@@ -357,3 +363,4 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
+

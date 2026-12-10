@@ -20,7 +20,7 @@ const EstadoBadge: React.FC<{ estado: string }> = ({ estado }) => {
 
 const VentaRow: React.FC<{ venta: VentaResponseDTO }> = ({ venta }) => {
   const [expanded, setExpanded] = useState(false);
-  const [detalles, setDetalles] = useState<DetalleVentaResponseDTO[]>([]);
+  const [detalles, setDetalles] = useState<DetalleVentaResponseDTO[]>(venta.detalles ?? []);
   const [loadingDetalles, setLoadingDetalles] = useState(false);
 
   const toggleDetalles = async () => {
@@ -40,8 +40,10 @@ const VentaRow: React.FC<{ venta: VentaResponseDTO }> = ({ venta }) => {
     setExpanded((prev) => !prev);
   };
 
-  const totalConIva =
-    detalles.reduce((acc, d) => acc + d.precioUnitario * d.cantidad, 0) * (1 + (venta.tasaIva || 0.16));
+  // tasaIva en backend viene en porcentaje (ej. 16.00) y precioUnitario ya incluye IVA (LFPC Art. 7 bis)
+  const tasaPorcentaje = Number(venta.tasaIva ?? 16);
+  const totalCalculado = detalles.reduce((acc, d) => acc + Number(d.precioUnitario) * d.cantidad, 0);
+  const totalConIva = venta.total ?? totalCalculado;
 
   return (
     <>
@@ -103,10 +105,10 @@ const VentaRow: React.FC<{ venta: VentaResponseDTO }> = ({ venta }) => {
                   <tfoot>
                     <tr className="border-t border-white/10 bg-dark-900/80">
                       <td colSpan={3} className="px-3 py-2 text-right text-gray-400 font-semibold">
-                        Total (IVA {((venta.tasaIva || 0.16) * 100).toFixed(0)}% incluido):
+                        Total (IVA {tasaPorcentaje.toFixed(0)}% incluido):
                       </td>
                       <td className="px-3 py-2 text-right text-neon-green font-bold">
-                        ${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                        ${Number(totalConIva).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
                       </td>
                     </tr>
                   </tfoot>

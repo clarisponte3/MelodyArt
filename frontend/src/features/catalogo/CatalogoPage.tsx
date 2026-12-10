@@ -5,6 +5,7 @@ import { CategoriaResponseDTO, MarcaResponseDTO, ProductoResponseDTO, SpringPage
 import { useCartStore } from '../../store/cartStore';
 import { NeonButton } from '../../components/ui/NeonButton';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { getInstrumentImage } from '../../utils/instrumentImages';
 import {
   Search,
   SlidersHorizontal,
@@ -199,6 +200,12 @@ export const CatalogoPage: React.FC = () => {
     };
 
     loadProductos();
+
+    const handleInventoryUpdated = () => {
+      loadProductos();
+    };
+    window.addEventListener('sonorasync:inventory-updated', handleInventoryUpdated);
+    return () => window.removeEventListener('sonorasync:inventory-updated', handleInventoryUpdated);
   }, [currentPage, pageSize]);
 
   // Filtrado local reactivo en cliente (cuando backend entrega lista completa o sobre la página)
@@ -421,11 +428,14 @@ export const CatalogoPage: React.FC = () => {
                       className="group rounded-2xl glass-panel border border-white/10 hover:border-neon-cyan/40 p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-neon-cyan/20"
                     >
                       <div>
-                        {/* IMAGEN / PLACEHOLDER DEL INSTRUMENTO */}
-                        <div className="relative h-48 w-full rounded-xl bg-dark-900 border border-white/5 flex items-center justify-center mb-4 overflow-hidden group-hover:border-neon-cyan/20 transition-colors">
-                          <span className="font-mono text-neon-cyan font-bold text-sm tracking-wider">
-                            {prod.modelo || prod.sku}
-                          </span>
+                        {/* IMAGEN DEL INSTRUMENTO */}
+                        <div className="relative h-48 w-full rounded-xl bg-dark-950 border border-white/10 flex items-center justify-center mb-4 overflow-hidden group-hover:border-neon-cyan/40 transition-colors">
+                          <img
+                            src={getInstrumentImage(prod)}
+                            alt={prod.nombre}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
+                          />
 
                           {/* BADGES DE STOCK */}
                           <div className="absolute top-2.5 right-2.5">

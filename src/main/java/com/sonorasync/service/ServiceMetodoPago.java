@@ -19,7 +19,10 @@ public class ServiceMetodoPago {
 
     @Transactional(readOnly = true)
     public List<MetodoPagoResponseDTO> findAll() {
-        return repository.findAll().stream().map(this::toResponseDTO).collect(Collectors.toList());
+        return repository.findByActivoTrueOrderByIdMetodoPagoAsc()
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

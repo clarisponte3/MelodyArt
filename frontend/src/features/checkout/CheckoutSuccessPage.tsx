@@ -8,6 +8,8 @@ export const CheckoutSuccessPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const folio = searchParams.get('folio');
   const total = searchParams.get('total') || '0.00';
+  const metodo = searchParams.get('metodo');
+  const vendedor = searchParams.get('vendedor');
 
   if (!folio) {
     return <Navigate to="/dashboard" replace />;
@@ -49,6 +51,20 @@ export const CheckoutSuccessPage: React.FC = () => {
               <span className="text-gray-400">Fecha de Emisión:</span>
               <span className="text-white font-medium">{new Date().toLocaleDateString('es-MX')}</span>
             </div>
+
+            {metodo && (
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-400">Método de Pago:</span>
+                <span className="text-neon-pink font-medium">{metodo}</span>
+              </div>
+            )}
+
+            {vendedor && (
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-400">Vendedor Asignado:</span>
+                <span className="text-white font-medium">{vendedor}</span>
+              </div>
+            )}
 
             <div className="flex justify-between items-center text-xs">
               <span className="text-gray-400">Tasa de IVA Aplicada:</span>

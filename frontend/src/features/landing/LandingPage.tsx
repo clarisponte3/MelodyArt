@@ -5,6 +5,7 @@ import { ProductoResponseDTO } from '../../types';
 import { useCartStore } from '../../store/cartStore';
 import { NeonButton } from '../../components/ui/NeonButton';
 import { QuoteOfTheDay } from '../../components/ui/QuoteOfTheDay';
+import { getInstrumentImage } from '../../utils/instrumentImages';
 import {
   Music,
   ShoppingBag,
@@ -168,8 +169,13 @@ export const LandingPage: React.FC = () => {
                 className="group rounded-2xl glass-panel border border-white/10 hover:border-neon-cyan/40 p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-neon-cyan/20"
               >
                 <div>
-                  <div className="h-44 w-full rounded-xl bg-dark-900 border border-white/5 flex items-center justify-center mb-4 text-neon-cyan font-bold text-sm tracking-wider">
-                    {prod.nombre?.slice(0, 20)}
+                  <div className="h-44 w-full rounded-xl bg-dark-950 border border-white/10 flex items-center justify-center mb-4 overflow-hidden group-hover:border-neon-cyan/40 transition-colors">
+                    <img
+                      src={getInstrumentImage(prod)}
+                      alt={prod.nombre || 'Instrumento musical'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-gray-400 mb-1">

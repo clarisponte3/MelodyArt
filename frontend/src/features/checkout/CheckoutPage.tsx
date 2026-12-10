@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { VentasService } from '../../api/ventas.service';
-import { MetodoPagoResponseDTO, VentaRequestDTO } from '../../types';
+import { ProductosService } from '../../api/productos.service';
+import { MetodoPagoResponseDTO, UsuarioResponseDTO, VentaRequestDTO } from '../../types';
 import { showToast } from '../../store/notificationStore';
 import { NeonButton } from '../../components/ui/NeonButton';
 import { GlassCard } from '../../components/ui/GlassCard';
@@ -17,6 +18,8 @@ import {
   User,
   FileCheck,
   Lock,
+  UserCheck,
+  RefreshCw,
 } from 'lucide-react';
 
 export const CheckoutPage: React.FC = () => {
@@ -38,9 +41,13 @@ export const CheckoutPage: React.FC = () => {
     esMayorEdad: false,
   });
 
-  // Paso 2: Método de Pago
+  // Paso 2: Método de Pago y Vendedor Asignado
   const [metodosPago, setMetodosPago] = useState<MetodoPagoResponseDTO[]>([]);
+  const [loadingMetodos, setLoadingMetodos] = useState<boolean>(true);
+  const [metodosError, setMetodosError] = useState<string | null>(null);
   const [selectedMetodoId, setSelectedMetodoId] = useState<number | null>(null);
+  const [vendedores, setVendedores] = useState<UsuarioResponseDTO[]>([]);
+  const [selectedVendedorId, setSelectedVendedorId] = useState<number | null>(null);
 
   // Paso 3: Aceptación Legal PROFECO y Procesamiento
   const [acceptProfeco, setAcceptProfeco] = useState(false);
@@ -57,36 +64,43 @@ export const CheckoutPage: React.FC = () => {
     }
   }, [items, navigate]);
 
-  // Carga de Métodos de Pago desde Backend
-  useEffect(() => {
-    const fetchMetodos = async () => {
-      try {
-        const data = await VentasService.getMetodosPago();
-        if (Array.isArray(data) && data.length > 0) {
-          setMetodosPago(data);
-          setSelectedMetodoId(data[0].idMetodoPago);
-        } else {
-          // Fallback de métodos oficiales
-          const fallback: MetodoPagoResponseDTO[] = [
-            { idMetodoPago: 1, nombre: 'Tarjeta de Crédito / Débito (Visa / Mastercard)', activo: true },
-            { idMetodoPago: 2, nombre: 'Transferencia Interbancaria SPEI (Sin Comisión)', activo: true },
-            { idMetodoPago: 3, nombre: 'Efectivo en Tienda / OXXO Pay', activo: true },
-          ];
-          setMetodosPago(fallback);
-          setSelectedMetodoId(fallback[0].idMetodoPago);
-        }
-      } catch {
-        const fallback: MetodoPagoResponseDTO[] = [
-          { idMetodoPago: 1, nombre: 'Tarjeta de Crédito / Débito', activo: true },
-          { idMetodoPago: 2, nombre: 'Transferencia SPEI', activo: true },
-        ];
-        setMetodosPago(fallback);
-        setSelectedMetodoId(fallback[0].idMetodoPago);
-      }
-    };
+  // Carga de Métodos de Pago y Vendedores activos desde Backend
+  const fetchCheckoutCatalogs = async () => {
+    setLoadingMetodos(true);
+    setMetodosError(null);
+    try {
+      const [metodosRes, vendedoresRes] = await Promise.allSettled([
+        VentasService.getMetodosPago(),
+        VentasService.getVendedores(),
+      ]);
 
-    fetchMetodos();
-  }, []);
+      if (metodosRes.status === 'fulfilled' && Array.isArray(metodosRes.value) && metodosRes.value.length > 0) {
+        const activos = metodosRes.value.filter((m) => m.activo !== false);
+        const lista = activos.length > 0 ? activos : metodosRes.value;
+        setMetodosPago(lista);
+        setSelectedMetodoId((prev) =>
+          prev && lista.some((m) => m.idMetodoPago === prev) ? prev : lista[0].idMetodoPago
+        );
+      } else {
+        setMetodosError('No se pudieron cargar los métodos de pago desde el servidor.');
+        setMetodosPago([]);
+      }
+
+      if (vendedoresRes.status === 'fulfilled' && Array.isArray(vendedoresRes.value) && vendedoresRes.value.length > 0) {
+        setVendedores(vendedoresRes.value);
+        const matchUser = vendedoresRes.value.find((v) => v.idUsuario === user?.userId);
+        setSelectedVendedorId(matchUser ? matchUser.idUsuario : vendedoresRes.value[0].idUsuario);
+      }
+    } catch {
+      setMetodosError('Error al conectar con el servicio de pagos.');
+    } finally {
+      setLoadingMetodos(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCheckoutCatalogs();
+  }, [user?.userId]);
 
   const handleNextStep1 = (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,36 +125,63 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
+    if (!selectedMetodoId) {
+      showToast('warning', 'Debes seleccionar un método de pago válido.', 'Método de Pago Requerido');
+      setCurrentStep(2);
+      return;
+    }
+
     setLoading(true);
     const folio = `FOL-${Date.now().toString().slice(-6)}-MX`;
 
     try {
-      // 1. Crear la Venta en el backend (Spring Boot)
+      // 1. Registrar la Venta de forma atómica con vendedor, método de pago y productos
       const ventaPayload: VentaRequestDTO = {
         folio,
-        idUsuarioCliente: user?.userId || 1,
-        idMetodoPago: selectedMetodoId || 1,
+        id_vendedor: selectedVendedorId ?? undefined,
+        idUsuarioVendedor: selectedVendedorId ?? undefined,
+        idUsuarioCliente: user?.userId,
+        id_metodo_pago: selectedMetodoId,
+        idMetodoPago: selectedMetodoId,
+        metodoPagoId: selectedMetodoId,
         tasaIva: 16.0,
         estado: 'COMPLETADA',
-      };
-
-      const ventaGuardada = await VentasService.createVenta(ventaPayload);
-      const idVenta = ventaGuardada.idVenta || Date.now();
-
-      // 2. Persistir cada Detalle de Venta
-      for (const item of items) {
-        await VentasService.createDetalleVenta({
-          idVenta,
+        productos: items.map((item) => ({
+          id_producto: item.producto.idProducto,
           idProducto: item.producto.idProducto,
           cantidad: item.cantidad,
           precioUnitario: Number(item.producto.precioVenta),
-        });
+        })),
+      };
+
+      const ventaGuardada = await VentasService.createVenta(ventaPayload);
+
+      // 2. Refrescar inventario desde el backend para reflejar el descuento de stock
+      try {
+        await ProductosService.getProductos({ page: 0, size: 50 });
+        window.dispatchEvent(new CustomEvent('sonorasync:inventory-updated'));
+      } catch {
+        // El refresco silencioso de catálogo no bloquea la confirmación de venta
       }
 
-      // 3. Limpiar carrito y redirigir
+      const folioFinal = ventaGuardada.folio || folio;
+      const totalFinal = ventaGuardada.total ?? total;
+      const metodoNombre =
+        ventaGuardada.metodoPago?.nombre ||
+        metodosPago.find((m) => m.idMetodoPago === selectedMetodoId)?.nombre ||
+        '';
+      const vendedorNombre = ventaGuardada.vendedor
+        ? `${ventaGuardada.vendedor.nombre} ${ventaGuardada.vendedor.apellidos}`.trim()
+        : '';
+
+      // 3. Limpiar carrito y redirigir a comprobante de éxito
       clearCart();
-      showToast('success', `¡Pedido #${folio} confirmado con éxito!`, 'Compra Procesada');
-      navigate(`/checkout/exito?folio=${folio}&total=${total}&metodo=${selectedMetodoId}`);
+      showToast('success', `¡Pedido #${folioFinal} confirmado con éxito!`, 'Compra Procesada');
+      navigate(
+        `/checkout/exito?folio=${encodeURIComponent(folioFinal)}&total=${totalFinal}&metodo=${encodeURIComponent(
+          metodoNombre
+        )}&vendedor=${encodeURIComponent(vendedorNombre)}`
+      );
     } catch (err: any) {
       showToast(
         'error',
@@ -312,65 +353,127 @@ export const CheckoutPage: React.FC = () => {
           )}
 
           {/* ===================================================================
-              PASO 2: SELECCIÓN DE MÉTODO DE PAGO
+              PASO 2: SELECCIÓN DE MÉTODO DE PAGO Y VENDEDOR
               =================================================================== */}
           {currentStep === 2 && (
             <GlassCard accent="pink" className="p-8">
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-                <CreditCard className="w-5 h-5 text-neon-pink" />
-                <h2 className="text-xl font-bold text-white">Selecciona tu Forma de Pago</h2>
+              <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+                <div className="flex items-center gap-3">
+                  <CreditCard className="w-5 h-5 text-neon-pink" />
+                  <h2 className="text-xl font-bold text-white">Selecciona tu Forma de Pago</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchCheckoutCatalogs}
+                  disabled={loadingMetodos}
+                  className="text-xs text-neon-cyan hover:text-white flex items-center gap-1.5 transition-colors"
+                  aria-label="Recargar métodos de pago"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingMetodos ? 'animate-spin' : ''}`} />
+                  <span>Actualizar</span>
+                </button>
               </div>
 
-              <div className="space-y-4 mb-8">
-                {metodosPago.map((metodo) => {
-                  const isSelected = selectedMetodoId === metodo.idMetodoPago;
+              {loadingMetodos ? (
+                <div className="space-y-3 mb-8 animate-pulse">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-16 rounded-xl bg-white/5 border border-white/10" />
+                  ))}
+                </div>
+              ) : metodosError || metodosPago.length === 0 ? (
+                <div className="p-5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs text-red-300 space-y-3 mb-8">
+                  <p>{metodosError || 'No hay métodos de pago disponibles en este momento.'}</p>
+                  <button
+                    type="button"
+                    onClick={fetchCheckoutCatalogs}
+                    className="px-4 py-2 rounded-lg bg-red-500/20 border border-red-400/40 text-white hover:bg-red-500/30 transition-colors"
+                  >
+                    Reintentar carga de métodos de pago
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4 mb-6">
+                  {metodosPago.map((metodo) => {
+                    const isSelected = selectedMetodoId === metodo.idMetodoPago;
+                    const lowerName = metodo.nombre.toLowerCase();
 
-                  return (
-                    <div
-                      key={metodo.idMetodoPago}
-                      onClick={() => setSelectedMetodoId(metodo.idMetodoPago)}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                        isSelected
-                          ? 'border-neon-pink bg-neon-pink/10 shadow-neon-pink/20'
-                          : 'border-white/10 hover:border-white/30 bg-dark-900/60'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <div
-                          className={`w-10 h-10 rounded-lg flex items-center justify-center border ${
-                            isSelected
-                              ? 'border-neon-pink text-neon-pink bg-dark-950'
-                              : 'border-white/10 text-gray-400 bg-dark-900'
-                          }`}
-                        >
-                          {metodo.nombre.toLowerCase().includes('tarjeta') ? (
-                            <CreditCard className="w-5 h-5" />
-                          ) : metodo.nombre.toLowerCase().includes('transferencia') ? (
-                            <Building2 className="w-5 h-5" />
-                          ) : (
-                            <Banknote className="w-5 h-5" />
-                          )}
-                        </div>
-
-                        <div>
-                          <h4 className="text-sm font-semibold text-white">{metodo.nombre}</h4>
-                          <span className="text-[11px] text-gray-400">
-                            Procesado de forma segura y encriptada (HTTPS / SSL)
-                          </span>
-                        </div>
-                      </div>
-
+                    return (
                       <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-neon-pink bg-neon-pink' : 'border-gray-500'
+                        key={metodo.idMetodoPago}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedMetodoId(metodo.idMetodoPago)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedMetodoId(metodo.idMetodoPago);
+                          }
+                        }}
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                          isSelected
+                            ? 'border-neon-pink bg-neon-pink/10 shadow-neon-pink/20'
+                            : 'border-white/10 hover:border-white/30 bg-dark-900/60'
                         }`}
                       >
-                        {isSelected && <div className="w-2 h-2 rounded-full bg-black" />}
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-10 h-10 rounded-lg flex items-center justify-center border ${
+                              isSelected
+                                ? 'border-neon-pink text-neon-pink bg-dark-950'
+                                : 'border-white/10 text-gray-400 bg-dark-900'
+                            }`}
+                          >
+                            {lowerName.includes('tarjeta') || lowerName.includes('crédito') || lowerName.includes('débito') ? (
+                              <CreditCard className="w-5 h-5" />
+                            ) : lowerName.includes('transferencia') || lowerName.includes('spei') ? (
+                              <Building2 className="w-5 h-5" />
+                            ) : (
+                              <Banknote className="w-5 h-5" />
+                            )}
+                          </div>
+
+                          <div>
+                            <h4 className="text-sm font-semibold text-white">{metodo.nombre}</h4>
+                            <span className="text-[11px] text-gray-400">
+                              {metodo.descripcion || 'Procesado de forma segura y encriptada (HTTPS / SSL)'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div
+                          className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                            isSelected ? 'border-neon-pink bg-neon-pink' : 'border-gray-500'
+                          }`}
+                        >
+                          {isSelected && <div className="w-2 h-2 rounded-full bg-black" />}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* ASESOR / VENDEDOR ASIGNADO */}
+              {vendedores.length > 0 && (
+                <div className="p-4 rounded-xl border border-white/10 bg-dark-900/60 mb-8">
+                  <label htmlFor="chk-vendedor" className="flex items-center gap-2 text-xs font-semibold text-neon-cyan mb-2">
+                    <UserCheck className="w-4 h-4" />
+                    <span>Vendedor / Asesor Comercial Asignado</span>
+                  </label>
+                  <select
+                    id="chk-vendedor"
+                    value={selectedVendedorId ?? ''}
+                    onChange={(e) => setSelectedVendedorId(e.target.value ? Number(e.target.value) : null)}
+                    className="w-full bg-dark-950 border border-white/15 focus:border-neon-cyan rounded-xl py-2 px-3 text-xs text-white outline-none"
+                  >
+                    {vendedores.map((v) => (
+                      <option key={v.idUsuario} value={v.idUsuario}>
+                        {v.nombre} {v.apellidos} ({v.correo})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="flex items-center justify-between pt-4 border-t border-white/10">
                 <button
@@ -382,7 +485,12 @@ export const CheckoutPage: React.FC = () => {
                   <span>Volver a Datos de Entrega</span>
                 </button>
 
-                <NeonButton variant="pink" onClick={handleNextStep2} className="py-3 px-6 text-xs">
+                <NeonButton
+                  variant="pink"
+                  onClick={handleNextStep2}
+                  disabled={!selectedMetodoId || loadingMetodos}
+                  className="py-3 px-6 text-xs"
+                >
                   <span>Revisar y Confirmar Pedido</span>
                   <ArrowRight className="w-4 h-4" />
                 </NeonButton>
@@ -398,6 +506,25 @@ export const CheckoutPage: React.FC = () => {
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
                 <FileCheck className="w-5 h-5 text-neon-green" />
                 <h2 className="text-xl font-bold text-white">Revisión Final y Confirmación</h2>
+              </div>
+
+              {/* RESUMEN DE MÉTODO DE PAGO Y VENDEDOR */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-xs">
+                <div className="p-3 rounded-xl bg-dark-900/70 border border-white/10">
+                  <span className="text-gray-400 block mb-0.5">Método de Pago Seleccionado:</span>
+                  <strong className="text-neon-pink">
+                    {metodosPago.find((m) => m.idMetodoPago === selectedMetodoId)?.nombre || '—'}
+                  </strong>
+                </div>
+                <div className="p-3 rounded-xl bg-dark-900/70 border border-white/10">
+                  <span className="text-gray-400 block mb-0.5">Vendedor Asignado:</span>
+                  <strong className="text-neon-cyan">
+                    {(() => {
+                      const v = vendedores.find((item) => item.idUsuario === selectedVendedorId);
+                      return v ? `${v.nombre} ${v.apellidos}` : 'Tienda SonoraSync Web';
+                    })()}
+                  </strong>
+                </div>
               </div>
 
               {/* LISTA COMPACTA DE PRODUCTOS */}

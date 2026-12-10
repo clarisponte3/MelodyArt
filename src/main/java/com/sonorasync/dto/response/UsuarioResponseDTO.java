@@ -23,4 +23,8 @@ public class UsuarioResponseDTO {
     private LocalDateTime bloqueadoHasta;
     private LocalDateTime creadoEn;
     private LocalDateTime actualizadoEn;
+
+    public Long getIdVendedor() {
+        return idUsuario;
+    }
 }

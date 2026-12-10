@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.7"/>
+      <stop offset="55%" stop-color="#0d0d16" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#07070c"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="45%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="neckGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4a373"/>
+      <stop offset="100%" stop-color="#a98467"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgGlow)"/>
+  <ellipse cx="400" cy="510" rx="220" ry="26" fill="#00f3ff" opacity="0.12" filter="url(#neonGlow)"/>
+
+  <g transform="translate(400, 310) rotate(-32) translate(-400, -300)">
+    <!-- Guitar Body (Double Cutaway Stratocaster Silhouette) -->
+    <path d="M235 230
+             C205 190, 145 195, 130 245
+             C115 290, 145 315, 140 345
+             C135 385, 110 420, 145 465
+             C185 510, 275 515, 325 465
+             C360 430, 375 375, 405 355
+             C425 340, 425 270, 395 250
+             C375 235, 345 255, 330 230
+             C310 198, 265 200, 235 230 Z"
+          fill="url(#bodyGrad)" stroke="#22d3ee" stroke-width="3.5" filter="url(#neonGlow)"/>
+
+    <!-- Pickguard -->
+    <path d="M240 265 C220 280, 215 340, 225 380 C245 425, 305 425, 335 380 C355 350, 355 295, 340 270 Z"
+          fill="#0f172a" stroke="#a855f7" stroke-width="2" opacity="0.92"/>
+
+    <!-- Neck & Fretboard -->
+    <rect x="345" y="284" width="290" height="32" rx="4" fill="url(#neckGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+    <!-- Frets -->
+    <g stroke="#e2e8f0" stroke-width="1.5" opacity="0.8">
+      <line x1="365" y1="284" x2="365" y2="316"/>
+      <line x1="385" y1="284" x2="385" y2="316"/>
+      <line x1="405" y1="284" x2="405" y2="316"/>
+      <line x1="425" y1="284" x2="425" y2="316"/>
+      <line x1="445" y1="284" x2="445" y2="316"/>
+      <line x1="465" y1="284" x2="465" y2="316"/>
+      <line x1="485" y1="284" x2="485" y2="316"/>
+      <line x1="505" y1="284" x2="505" y2="316"/>
+      <line x1="525" y1="284" x2="525" y2="316"/>
+      <line x1="545" y1="284" x2="545" y2="316"/>
+      <line x1="565" y1="284" x2="565" y2="316"/>
+      <line x1="585" y1="284" x2="585" y2="316"/>
+      <line x1="605" y1="284" x2="605" y2="316"/>
+    </g>
+
+    <!-- Headstock -->
+    <path d="M635 282 L715 270 C735 270, 742 290, 725 305 L635 316 Z"
+          fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+    <!-- Tuning Pegs -->
+    <g fill="#e2e8f0">
+      <circle cx="652" cy="272" r="4.5"/><circle cx="668" cy="270" r="4.5"/>
+      <circle cx="684" cy="268" r="4.5"/><circle cx="700" cy="266" r="4.5"/>
+      <circle cx="716" cy="264" r="4.5"/><circle cx="728" cy="272" r="4.5"/>
+    </g>
+
+    <!-- 3 Single-Coil Pickups -->
+    <g fill="#1e293b" stroke="#38bdf8" stroke-width="1.8">
+      <rect x="260" y="275" width="14" height="50" rx="5"/>
+      <rect x="290" y="275" width="14" height="50" rx="5"/>
+      <rect x="320" y="275" width="14" height="50" rx="5" transform="rotate(-8 327 300)"/>
+    </g>
+
+    <!-- Bridge -->
+    <rect x="215" y="276" width="26" height="48" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+
+    <!-- Strings -->
+    <g stroke="#f8fafc" stroke-width="0.9" opacity="0.75">
+      <line x1="220" y1="288" x2="705" y2="288"/>
+      <line x1="220" y1="293" x2="705" y2="293"/>
+      <line x1="220" y1="298" x2="705" y2="298"/>
+      <line x1="220" y1="303" x2="705" y2="303"/>
+      <line x1="220" y1="308" x2="705" y2="308"/>
+      <line x1="220" y1="313" x2="705" y2="313"/>
+    </g>
+
+    <!-- Control Knobs -->
+    <circle cx="265" cy="390" r="8" fill="#cbd5e1" stroke="#22d3ee" stroke-width="1.5"/>
+    <circle cx="292" cy="378" r="8" fill="#cbd5e1" stroke="#22d3ee" stroke-width="1.5"/>
+    <circle cx="318" cy="364" r="8" fill="#cbd5e1" stroke="#22d3ee" stroke-width="1.5"/>
+  </g>
+</svg>

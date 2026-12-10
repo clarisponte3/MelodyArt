@@ -33,15 +33,18 @@ public class DataSeeder implements CommandLineRunner {
     private final RepositoryMarca repositoryMarca;
     private final RepositoryProducto repositoryProducto;
     private final RepositoryClaseMusical repositoryClaseMusical;
+    private final RepositoryMetodoPago repositoryMetodoPago;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public void run(String... args) {
-        log.info("Iniciando verificación y siembra de datos iniciales (DataSeeder)...");
+        log.info("Iniciando verificación y siembra aditiva de datos iniciales (DataSeeder)...");
 
         seedRoles();
         seedDocente();
+        seedVendedor();
+        seedMetodosPago();
         seedClasesMusicales();
         seedProductos();
 
@@ -49,49 +52,20 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedRoles() {
-        if (repositoryRol.count() == 0) {
-            log.info("Sembrando roles base del sistema...");
-            Rol rolAlumno = new Rol();
-            rolAlumno.setNombre("ROLE_ALUMNO");
-            rolAlumno.setDescripcion("Rol para alumnos inscritos en talleres musicales");
-            rolAlumno.setActivo(true);
+        ensureRol("ROLE_ALUMNO", "Rol para alumnos inscritos en talleres musicales");
+        ensureRol("ROLE_DOCENTE", "Rol para docentes e instructores de música");
+        ensureRol("ROLE_VENDEDOR", "Rol para vendedores y atención de tienda en línea");
+        ensureRol("ROLE_ADMINISTRADOR", "Rol para administradores del sistema");
+    }
 
-            Rol rolDocente = new Rol();
-            rolDocente.setNombre("ROLE_DOCENTE");
-            rolDocente.setDescripcion("Rol para docentes e instructores de música");
-            rolDocente.setActivo(true);
-
-            Rol rolAdmin = new Rol();
-            rolAdmin.setNombre("ROLE_ADMINISTRADOR");
-            rolAdmin.setDescripcion("Rol para administradores del sistema");
-            rolAdmin.setActivo(true);
-
-            repositoryRol.saveAll(List.of(rolAlumno, rolDocente, rolAdmin));
-            log.info("Roles base sembrados exitosamente.");
-        } else {
-            // Verificar si ROLE_DOCENTE existe específicamente para asegurar compatibilidad
-            if (repositoryRol.findByNombre("ROLE_DOCENTE").isEmpty()) {
-                Rol rolDocente = new Rol();
-                rolDocente.setNombre("ROLE_DOCENTE");
-                rolDocente.setDescripcion("Rol para docentes e instructores de música");
-                rolDocente.setActivo(true);
-                repositoryRol.save(rolDocente);
-            }
-            if (repositoryRol.findByNombre("ROLE_ALUMNO").isEmpty()) {
-                Rol rolAlumno = new Rol();
-                rolAlumno.setNombre("ROLE_ALUMNO");
-                rolAlumno.setDescripcion("Rol para alumnos inscritos en talleres musicales");
-                rolAlumno.setActivo(true);
-                repositoryRol.save(rolAlumno);
-            }
-            if (repositoryRol.findByNombre("ROLE_ADMINISTRADOR").isEmpty()) {
-                Rol rolAdmin = new Rol();
-                rolAdmin.setNombre("ROLE_ADMINISTRADOR");
-                rolAdmin.setDescripcion("Rol para administradores del sistema");
-                rolAdmin.setActivo(true);
-                repositoryRol.save(rolAdmin);
-            }
-        }
+    private Rol ensureRol(String nombre, String descripcion) {
+        return repositoryRol.findByNombre(nombre).orElseGet(() -> {
+            Rol r = new Rol();
+            r.setNombre(nombre);
+            r.setDescripcion(descripcion);
+            r.setActivo(true);
+            return repositoryRol.save(r);
+        });
     }
 
     private void seedDocente() {
@@ -136,6 +110,71 @@ public class DataSeeder implements CommandLineRunner {
 
             repositoryUsuarioRol.save(usuarioRol);
             log.info("Docente de prueba creado y asignado con ROLE_DOCENTE.");
+        }
+    }
+
+    private void seedVendedor() {
+        List<UsuarioRol> vendedoresActivos = repositoryUsuarioRol.findByRol_NombreAndActivoTrue("ROLE_VENDEDOR")
+                .stream()
+                .filter(ur -> ur.getUsuario() != null && Boolean.TRUE.equals(ur.getUsuario().getActivo()))
+                .toList();
+
+        if (!vendedoresActivos.isEmpty()) {
+            log.debug("Ya existen {} vendedor(es) activo(s) en la base de datos.", vendedoresActivos.size());
+            return;
+        }
+
+        Rol rolVendedor = ensureRol("ROLE_VENDEDOR", "Rol para vendedores y atención de tienda en línea");
+        String correoVendedor = "vendedor@sonorasync.com";
+
+        Usuario vendedor = repositoryUsuario.findByCorreo(correoVendedor).orElseGet(() -> {
+            log.info("Sembrando vendedor por defecto para ventas web: {}", correoVendedor);
+            Usuario nuevo = new Usuario();
+            nuevo.setNombre("Tienda");
+            nuevo.setApellidos("SonoraSync Web");
+            nuevo.setCorreo(correoVendedor);
+            nuevo.setTelefono("5512345678");
+            nuevo.setDireccion("Av. Insurgentes Sur 1200, Col. del Valle, CDMX");
+            nuevo.setContrasenaHash(passwordEncoder.encode("Vendedor123*"));
+            nuevo.setActivo(true);
+            nuevo.setIntentosFallidos(0);
+            nuevo.setCreadoEn(LocalDateTime.now());
+            nuevo.setActualizadoEn(LocalDateTime.now());
+            return repositoryUsuario.save(nuevo);
+        });
+
+        UsuarioRol.UsuarioRolId id = new UsuarioRol.UsuarioRolId();
+        id.setIdUsuario(vendedor.getIdUsuario());
+        id.setIdRol(rolVendedor.getIdRol());
+
+        if (repositoryUsuarioRol.findById(id).isEmpty()) {
+            UsuarioRol usuarioRol = new UsuarioRol();
+            usuarioRol.setId(id);
+            usuarioRol.setUsuario(vendedor);
+            usuarioRol.setRol(rolVendedor);
+            usuarioRol.setActivo(true);
+            usuarioRol.setAsignadoEn(LocalDateTime.now());
+            repositoryUsuarioRol.save(usuarioRol);
+        }
+
+        log.info("Vendedor activo asegurado con ID {}.", vendedor.getIdUsuario());
+    }
+
+    private void seedMetodosPago() {
+        ensureMetodoPago("Efectivo", "Pago en efectivo en sucursal o contra entrega");
+        ensureMetodoPago("Tarjeta de Crédito", "Pago seguro con tarjeta de crédito Visa, Mastercard o AMEX");
+        ensureMetodoPago("Tarjeta de Débito", "Pago inmediato con tarjeta de débito bancaria");
+        ensureMetodoPago("Transferencia", "Transferencia electrónica interbancaria SPEI sin comisión");
+    }
+
+    private void ensureMetodoPago(String nombre, String descripcion) {
+        if (repositoryMetodoPago.findByNombreIgnoreCase(nombre).isEmpty()) {
+            MetodoPago metodo = new MetodoPago();
+            metodo.setNombre(nombre);
+            metodo.setDescripcion(descripcion);
+            metodo.setActivo(true);
+            repositoryMetodoPago.save(metodo);
+            log.info("Método de pago sembrado: {}", nombre);
         }
     }
 

@@ -11,4 +11,5 @@ import java.util.List;
 public interface RepositoryUsuarioRol extends JpaRepository<UsuarioRol, UsuarioRol.UsuarioRolId> {
     List<UsuarioRol> findByUsuario(Usuario usuario);
     List<UsuarioRol> findByUsuario_IdUsuario(Long idUsuario);
+    List<UsuarioRol> findByRol_NombreAndActivoTrue(String nombre);
 }

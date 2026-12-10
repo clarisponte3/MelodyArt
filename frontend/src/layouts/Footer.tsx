@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Music, ShieldCheck, Mail, Phone, MapPin, Clock, Scale } from 'lucide-react';
+import { ShieldCheck, Mail, Phone, MapPin, Clock, Scale } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -10,8 +10,14 @@ export const Footer: React.FC = () => {
           {/* COLUMNA 1: IDENTIDAD Y VISIÓN */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-neon-cyan/20 border border-neon-cyan/50 flex items-center justify-center">
-                <Music className="w-5 h-5 text-neon-cyan" />
+              <div className="w-9 h-9 rounded-xl border border-purple-500/40 bg-dark-950 flex items-center justify-center overflow-hidden p-0.5 shadow-[0_0_10px_rgba(168,85,247,0.25)]">
+                <img
+                  src="/images/logo-sonorasync.png"
+                  alt="Logotipo SonoraSync"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain rounded-lg"
+                />
               </div>
               <span className="font-neon text-3xl neon-text-yellow">SonoraSync</span>
             </div>

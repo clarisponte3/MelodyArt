@@ -18,7 +18,10 @@ public class ControllerDetalleVenta {
     private final ServiceDetalleVenta service;
 
     @GetMapping
-    public List<DetalleVentaResponseDTO> findAll() {
+    public List<DetalleVentaResponseDTO> findAll(@RequestParam(required = false) Long idVenta) {
+        if (idVenta != null) {
+            return service.findByVentaId(idVenta);
+        }
         return service.findAll();
     }
 

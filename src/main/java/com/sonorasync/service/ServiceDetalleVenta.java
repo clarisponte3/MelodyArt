@@ -2,7 +2,10 @@ package com.sonorasync.service;
 
 import com.sonorasync.dto.request.DetalleVentaRequestDTO;
 import com.sonorasync.dto.response.DetalleVentaResponseDTO;
+import com.sonorasync.exception.ResourceNotFoundException;
 import com.sonorasync.model.DetalleVenta;
+import com.sonorasync.model.Producto;
+import com.sonorasync.model.Venta;
 import com.sonorasync.repository.RepositoryDetalleVenta;
 import com.sonorasync.repository.RepositoryProducto;
 import com.sonorasync.repository.RepositoryVenta;
@@ -28,13 +31,37 @@ public class ServiceDetalleVenta {
     }
 
     @Transactional(readOnly = true)
+    public List<DetalleVentaResponseDTO> findByVentaId(Long idVenta) {
+        return repository.findByVenta_IdVenta(idVenta).stream().map(this::toResponseDTO).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public DetalleVentaResponseDTO findById(Long id) {
         return repository.findById(id).map(this::toResponseDTO).orElse(null);
     }
 
     @Transactional
     public DetalleVentaResponseDTO save(DetalleVentaRequestDTO dto) {
-        return toResponseDTO(repository.save(toEntity(dto)));
+        Venta venta = repositoryVenta.findById(dto.getIdVenta())
+                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + dto.getIdVenta()));
+        Producto producto = repositoryProducto.findById(dto.getIdProducto())
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + dto.getIdProducto()));
+
+        int stockActual = producto.getStock() != null ? producto.getStock() : 0;
+        if (stockActual < dto.getCantidad()) {
+            throw new IllegalStateException("Stock insuficiente para '" + producto.getNombre() + "'. Disponible: " + stockActual);
+        }
+
+        producto.setStock(stockActual - dto.getCantidad());
+        repositoryProducto.save(producto);
+
+        DetalleVenta entity = new DetalleVenta();
+        entity.setVenta(venta);
+        entity.setProducto(producto);
+        entity.setCantidad(dto.getCantidad());
+        entity.setPrecioUnitario(dto.getPrecioUnitario() != null ? dto.getPrecioUnitario() : producto.getPrecioVenta());
+
+        return toResponseDTO(repository.save(entity));
     }
 
     @Transactional

@@ -22,6 +22,11 @@ public class ControllerUsuario {
         return service.findAll();
     }
 
+    @GetMapping("/vendedores")
+    public List<UsuarioResponseDTO> findVendedores() {
+        return service.findVendedores();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id) {
         UsuarioResponseDTO res = service.findById(id);

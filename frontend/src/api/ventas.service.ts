@@ -5,6 +5,7 @@ import {
   MetodoPagoResponseDTO,
   PaginationParams,
   SpringPage,
+  UsuarioResponseDTO,
   VentaRequestDTO,
   VentaResponseDTO,
 } from '../types';
@@ -12,6 +13,11 @@ import {
 export const VentasService = {
   getMetodosPago: async (): Promise<MetodoPagoResponseDTO[]> => {
     const { data } = await apiClient.get<MetodoPagoResponseDTO[]>('/api/metodos-pago');
+    return data;
+  },
+
+  getVendedores: async (): Promise<UsuarioResponseDTO[]> => {
+    const { data } = await apiClient.get<UsuarioResponseDTO[]>('/api/vendedores');
     return data;
   },
 
@@ -37,8 +43,10 @@ export const VentasService = {
     return data;
   },
 
-  getDetallesByVenta: async (): Promise<DetalleVentaResponseDTO[]> => {
-    const { data } = await apiClient.get<DetalleVentaResponseDTO[]>('/api/detalles-venta');
+  getDetallesByVenta: async (idVenta?: number): Promise<DetalleVentaResponseDTO[]> => {
+    const { data } = await apiClient.get<DetalleVentaResponseDTO[]>('/api/detalles-venta', {
+      params: idVenta ? { idVenta } : undefined,
+    });
     return data;
   },
 };

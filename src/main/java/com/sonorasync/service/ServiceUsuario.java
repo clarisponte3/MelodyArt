@@ -3,7 +3,9 @@ package com.sonorasync.service;
 import com.sonorasync.dto.request.UsuarioRequestDTO;
 import com.sonorasync.dto.response.UsuarioResponseDTO;
 import com.sonorasync.model.Usuario;
+import com.sonorasync.model.UsuarioRol;
 import com.sonorasync.repository.RepositoryUsuario;
+import com.sonorasync.repository.RepositoryUsuarioRol;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,11 +20,38 @@ import java.util.stream.Collectors;
 public class ServiceUsuario {
 
     private final RepositoryUsuario repository;
+    private final RepositoryUsuarioRol repositoryUsuarioRol;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> findAll() {
         return repository.findAll().stream().map(this::toResponseDTO).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> findVendedores() {
+        List<Usuario> vendedores = repositoryUsuarioRol.findByRol_NombreAndActivoTrue("ROLE_VENDEDOR").stream()
+                .map(UsuarioRol::getUsuario)
+                .filter(u -> u != null && Boolean.TRUE.equals(u.getActivo()))
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (vendedores.isEmpty()) {
+            vendedores = repositoryUsuarioRol.findByRol_NombreAndActivoTrue("ROLE_ADMINISTRADOR").stream()
+                    .map(UsuarioRol::getUsuario)
+                    .filter(u -> u != null && Boolean.TRUE.equals(u.getActivo()))
+                    .distinct()
+                    .collect(Collectors.toList());
+        }
+
+        if (vendedores.isEmpty()) {
+            vendedores = repository.findAll().stream()
+                    .filter(u -> Boolean.TRUE.equals(u.getActivo()))
+                    .limit(1)
+                    .collect(Collectors.toList());
+        }
+
+        return vendedores.stream().map(this::toResponseDTO).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

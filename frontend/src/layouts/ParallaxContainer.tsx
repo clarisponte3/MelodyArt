@@ -114,19 +114,6 @@ export const ParallaxContainer: React.FC<{ children: React.ReactNode }> = ({ chi
         aria-hidden="true"
       />
 
-      {/* INDICADOR AMBIENTAL DISCRETO DE LA ERA SONORA EN CURSO */}
-      <div className="fixed bottom-5 right-5 z-30 pointer-events-none hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border glass-panel backdrop-blur-md transition-all duration-700 shadow-2xl">
-        {activeEra.icon}
-        <div className="flex flex-col">
-          <span className="text-[11px] font-bold tracking-wider text-white">
-            {activeEra.nombre}
-          </span>
-          <span className="text-[9px] text-gray-400">
-            {activeEra.subtitulo}
-          </span>
-        </div>
-      </div>
-
       {/* CONTENIDO PRINCIPAL POR ENCIMA DEL FONDO MUTANTE */}
       <div className="relative z-10 flex flex-col min-h-screen">
         {children}

@@ -215,14 +215,25 @@ export interface MetodoPagoResponseDTO {
   activo: boolean;
 }
 
+export interface VentaItemRequestDTO {
+  id_producto?: number;
+  idProducto: number;
+  cantidad: number;
+  precioUnitario?: number;
+}
+
 export interface VentaRequestDTO {
-  folio: string;
+  folio?: string;
   fechaHora?: string;
+  id_vendedor?: number;
   idUsuarioVendedor?: number;
   idUsuarioCliente?: number;
+  id_metodo_pago?: number;
   idMetodoPago: number;
+  metodoPagoId?: number;
   tasaIva?: number; // 16.00 por defecto en backend
   estado?: string;  // COMPLETADA, PENDIENTE, CANCELADA
+  productos?: VentaItemRequestDTO[];
 }
 
 export interface VentaResponseDTO {
@@ -234,6 +245,10 @@ export interface VentaResponseDTO {
   metodoPago: MetodoPagoResponseDTO;
   tasaIva: number;
   estado: string;
+  subtotal?: number;
+  iva?: number;
+  total?: number;
+  detalles?: DetalleVentaResponseDTO[];
 }
 
 export interface DetalleVentaRequestDTO {

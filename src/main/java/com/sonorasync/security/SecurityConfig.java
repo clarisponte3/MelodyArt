@@ -49,8 +49,11 @@ public class SecurityConfig {
                         // Creación y registro de usuarios
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
                         .requestMatchers("/api/usuarios/registro", "/api/usuarios/register").permitAll()
-                        // Catálogo público de productos y clases para la tienda y academia
+                        // Catálogo público de productos, categorías, marcas, métodos de pago, vendedores y clases
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/**", "/api/marcas", "/api/marcas/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/metodos-pago", "/api/metodos-pago/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/vendedores", "/api/vendedores/**", "/api/usuarios/vendedores").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/clases-musicales", "/api/clases-musicales/**", "/api/clases", "/api/clases/**").permitAll()
                         // Todo lo demás requiere autenticación JWT válida
                         .anyRequest().authenticated()

@@ -5,6 +5,7 @@ import { ProductoResponseDTO } from '../../types';
 import { useCartStore } from '../../store/cartStore';
 import { NeonButton } from '../../components/ui/NeonButton';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { getInstrumentImage } from '../../utils/instrumentImages';
 import {
   ShoppingBag,
   ShieldCheck,
@@ -108,12 +109,18 @@ export const ProductoDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
         {/* COLUMNA IZQUIERDA: GALERÍA / VISUALIZADOR */}
         <div className="space-y-4">
-          <div className="h-[420px] rounded-2xl glass-panel border border-neon-cyan/30 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden group">
-            <div className="w-40 h-40 rounded-full border-2 border-dashed border-neon-cyan/30 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-500">
-              <span className="font-mono text-neon-cyan text-xl font-bold">{producto.sku}</span>
+          <div className="h-[420px] rounded-2xl glass-panel border border-neon-cyan/30 flex flex-col items-center justify-center relative overflow-hidden group bg-dark-950">
+            <img
+              src={getInstrumentImage(producto)}
+              alt={producto.nombre}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-end justify-between">
+              <div>
+                <h3 className="font-neon text-xl neon-text-yellow">{producto.marca?.nombre}</h3>
+                <span className="text-xs text-gray-300 font-mono">Modelo: {producto.modelo || 'Estándar'} · SKU: {producto.sku}</span>
+              </div>
             </div>
-            <h3 className="font-neon text-2xl neon-text-yellow">{producto.marca?.nombre}</h3>
-            <span className="text-xs text-gray-400 font-mono mt-1">Modelo: {producto.modelo || 'Estándar'}</span>
 
             {/* BADGE STOCK */}
             <div className="absolute top-4 right-4">
@@ -130,12 +137,23 @@ export const ProductoDetailPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            {[1, 2, 3].map((idx) => (
+            {[
+              { label: 'Frontal', scale: 'scale-100' },
+              { label: 'Detalle', scale: 'scale-110' },
+              { label: 'Acabado', scale: 'scale-125' },
+            ].map((view, idx) => (
               <div
                 key={idx}
-                className="h-20 rounded-xl glass-panel border border-white/10 flex items-center justify-center text-[11px] text-gray-500 font-mono hover:border-neon-cyan/40 transition-colors cursor-pointer"
+                className="relative h-20 rounded-xl glass-panel border border-white/10 overflow-hidden hover:border-neon-cyan/40 transition-colors cursor-pointer bg-dark-950"
               >
-                Vista #{idx}
+                <img
+                  src={getInstrumentImage(producto)}
+                  alt={`${producto.nombre} - ${view.label}`}
+                  className={`w-full h-full object-cover opacity-80 ${view.scale}`}
+                />
+                <span className="absolute bottom-1 right-1.5 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-gray-300 font-mono">
+                  {view.label}
+                </span>
               </div>
             ))}
           </div>
